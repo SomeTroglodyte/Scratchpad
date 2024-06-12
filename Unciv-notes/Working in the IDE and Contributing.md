@@ -37,7 +37,10 @@ I did an explicit check on the online fork at this point. Pushing your own contr
 
 If you did all this without some contribution of your own waiting in a separate branch, you're done. If there is, read on.
 
-### Locally merging a branch before creating a Pull Request from it
+### Locally merging a branch before creating a Pull Request from it (Rebase)
+
+***Important: In my experience, Rebase is the right choice ONLY when your local branch is not yet tracking an online branch. If there is, use next chapter instead - or delete the tracked online branch first.***
+
 If your proposed contribution works and you have tested it, but have not recently synced with newer upstream commits, do so before pushing your new branch to your github fork. Follow the [Keeping your fork up to date](#keeping-your-fork-up-to-date) chapter above - paying attention to do so with your master branch. The state now is even worse than pushing and PR'ing without updating your master first, but after merging and re-testing it will be significantly better!
 
 * So your master moved ahead of the branch your new contribution is in. In the git pane you can visualize this by selecting local master / your branch in the tree on the left and observing the commits list with the colourful lines. Your new branch is missing some commits master already knows about.
@@ -51,12 +54,35 @@ You're now back to your normal work environment - now ***T E S T*** your merge r
 Might add more details next time I experience it ([WIP](#wip)).
 
 ### Bringing a branch that already has a PR up to date
+
+***Important: This is (in my experience) the proper procedure when your local branch tracks a remote one (you already pushed) - do NOT Rebase in this case.***
+
 - Commit any recent changes of your local branch and push them. Several unpushed commits can be squashed, but do not use amend or squash with anything already pushed (squash is easiest from git history, don't forget to select your branch there).
 - Check out master and update normally, including pushing it to your origin/master.
 - Check out the work branch again
 - In branch manager, use your `master` branch context menu, choose 'Merge into current'. Resolve conflicts - if in doubt or you know that you will have to redo the file anyway, choose 'Accept theirs' (e.g. for an atlas with its png - don't forget to regenerate those if they were the cause of a merge conflict).
 - Push. The commit list and file diff shown by Android Studio will display stuff that isn't yours and which you do not want to be part of the PR, but so so anyway. Go to your PR on the web an check that those foreign changes are not displayed.
 - Success!
+
+### Fixing a master that is out of sync
+
+If you accidentally or on porpoise pushed changes to your fork's master that aren't present in upstream Unciv:master, here's how to fix that:
+
+#### Force-push method
+
+If the sync difference is simple and can be corrected by simply "forgetting and turning the clock back":
+
+- Pull the bad commits into your local copy if they aren't already.
+- Make sure you got no local changes.
+- In Studio's git - log window (make sure you select HEAD), right-click the commit where the true master is at, select "Reset current branch to here...", then "Hard".
+- In github's repository settings (`https://github.com/<you>/Unciv/settings`), General Tab, way down in the "Danger Zone": Disable branch protection rules. Leave browser tab open.
+- Force-push - if you're lucky the Ctrl-Shift-K dialog offers it (mayba after a fetch?), most likely not. So, terminal: `git push --force origin refs/heads/master:master`
+- Re-enable branch protection rules right away!
+- Verify by checking your master's commit list is lacking the bad commits (`https://github.com/<you>/Unciv/commits`).
+
+#### Drop and recreate method
+
+I failed to document this in time, but already successfully performed it. Involves renaming, re-pulling upstream master, redefining what the primary branch actually is, and protection rules... IIRC.
 
 ### Testing another collaborator's work
 You see a PR and want to test it? Actually, you can test _any_ branch of _any_ Unciv fork because the 'public' property is inherited. So all that is required is that the author pushed something he thinks works.
